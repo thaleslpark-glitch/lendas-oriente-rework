@@ -1532,7 +1532,15 @@ void main(){vec2 p=vW.xz;float sp=.22*flow;vec2 fl=flow>.5?vec2(0.,-t*sp*3.):vec
   for(const w of EXPANDED_WORLDS){const c=document.createElement('canvas');c.width=c.height=1024;paintRegionalMap(c,w);const tex=new T.CanvasTexture(c);tex.encoding=T.sRGBEncoding;tex.anisotropy=8;w.mapImage=c;w.groundTex=tex;
    const floor=new T.Mesh(new T.PlaneGeometry(600,600),new T.MeshStandardMaterial({map:tex,color:0xffffff,roughness:.93,side:T.DoubleSide}));floor.rotation.x=-Math.PI/2;floor.position.set(w.cx,-.025,w.cz);floor.receiveShadow=true;floor.userData.noH=1;scene.add(floor);
    const stone=M(w.stone,{roughness:.84}),roof=M(w.roof,{roughness:.68}),dark=M(w.id==='castelos_oriente'?0x3f2924:0x334c5a,{roughness:.9}),gold=M(w.glow,{metalness:.38,roughness:.4}),addBuilding=(mesh,x,y,z,r)=>{mesh.position.set(x,y,z);mesh.castShadow=mesh.receiveShadow=true;scene.add(mesh);colliders.push({x,z,r});};
-   const street=new T.Mesh(new T.PlaneGeometry(18,260),new T.MeshStandardMaterial({color:w.id==='castelos_oriente'?0x9d7446:w.id==='baia_juncos'?0xa49870:w.id==='planalto_nevoas'?0x8c8f86:0x9ec9d0,roughness:.85}));street.rotation.x=-Math.PI/2;street.position.set(w.cx,.015,w.cz+15);street.receiveShadow=true;scene.add(street);const cross=new T.Mesh(new T.PlaneGeometry(230,14),street.material);cross.rotation.x=-Math.PI/2;cross.position.set(w.cx,.018,w.cz+5);cross.receiveShadow=true;scene.add(cross);
+   // rework 13/12: ruas da vila = faixa de terra gasta com pedra no miolo, sumindo para as pontas (antes: duas placas lisas retangulares)
+   const streetCol=w.id==='castelos_oriente'?0x9d7446:w.id==='baia_juncos'?0xa49870:w.id==='planalto_nevoas'?0x8c8f86:0x9ec9d0;
+   const faixaVila=(x0,z0,x1,z1,larg,y,fadeA,fadeB,ro,tipo)=>{const L=Math.hypot(x1-x0,z1-z0),n=Math.max(2,Math.ceil(L/4)),dx=(x1-x0)/L,dz=(z1-z0)/L,nx=-dz,nz=dx,pos=[],uv=[],aX=[],aF=[],idx=[];
+    for(let k=0;k<=n;k++){const u=k/n,cx0=x0+(x1-x0)*u,cz0=z0+(z1-z0)*u,dc=Math.hypot(cx0-w.cx,cz0-w.cz),f=1-Math.min(1,Math.max(0,(dc-fadeA)/(fadeB-fadeA)));
+     for(const sd of [1,-1]){pos.push(cx0+nx*larg/2*sd,y,cz0+nz*larg/2*sd);uv.push(sd>0?0:1,u*L/4);aX.push(sd>0?0:1);aF.push(f);}if(k){const b=k*2;idx.push(b-2,b,b-1,b-1,b,b+1);}}
+    const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(pos,3));g.setAttribute('uv',new T.Float32BufferAttribute(uv,2));g.setAttribute('aX',new T.Float32BufferAttribute(aX,1));g.setAttribute('aF',new T.Float32BufferAttribute(aF,1));g.setIndex(idx);g.computeVertexNormals();
+    const me=new T.Mesh(g,new T.MeshStandardMaterial({color:streetCol,roughness:.9,transparent:true,opacity:0,depthWrite:false}));me.renderOrder=ro;me.receiveShadow=true;me.userData.noH=1;me.userData.caminho=tipo;if(E.CAMINHO&&E.CAMINHO[tipo])me.material=E.CAMINHO[tipo];scene.add(me);(E._ruasIlha=E._ruasIlha||[]).push(me);return me;};
+   faixaVila(w.cx,w.cz-115,w.cx,w.cz+145,24,.015,0,1,2,'terra');faixaVila(w.cx-115,w.cz+5,w.cx+115,w.cz+5,19,.016,0,1,2,'terra');
+   faixaVila(w.cx,w.cz-115,w.cx,w.cz+145,12,.03,48,85,4,'pedra');faixaVila(w.cx-115,w.cz+5,w.cx+115,w.cz+5,9,.032,48,85,4,'pedra');
    // palácio / santuário central
    addBuilding(new T.Mesh(new T.BoxGeometry(38,15,30),stone),w.cx,7.5,w.cz-48,18);addBuilding(new T.Mesh(new T.BoxGeometry(44,.8,34),dark),w.cx,15.4,w.cz-48,20);
    for(const side of [-1,1])for(const front of [-1,1]){const tx=w.cx+side*25,tz=w.cz-48+front*20;addBuilding(new T.Mesh(new T.CylinderGeometry(3.2,4,19,8),stone),tx,9.5,tz,3.3);addBuilding(new T.Mesh(new T.ConeGeometry(5.4,5.8,4),roof),tx,22,tz,3.2);}
@@ -3688,7 +3696,7 @@ void main(){float sp=.6+vSl*3.5;vec2 q=vec2(vUv.x*2.,vUv.y*.5-t*sp);float n=vn(q
      m.customProgramCacheKey=()=>'gasto'+modo+fe+sc;return m;};
    const add=(g,m,ro)=>{const me=new T.Mesh(g,m);me.receiveShadow=true;me.userData.noH=1;me.renderOrder=ro;scene.add(me);};
     const terra=(rx)=>tx(dt,rx);
-    E.CAMINHO={terra:mkM(terra(1),0xc2a882,-2,6,'terra',.6),trilha:mkM(terra(1),0xb89f7a,-1,6,'terra',.75),pedra:mkM(tx(ct,1.4),0xd8ccb6,-5,2.6,'pedra',.35)};/* rework: usados também pelas estradas das ilhas (populateRegion) */
+    E.CAMINHO={terra:mkM(terra(1),0xc2a882,-2,6,'terra',.6),trilha:mkM(terra(1),0xb89f7a,-1,6,'terra',.75),pedra:mkM(tx(ct,1.4),0xd8ccb6,-5,2.6,'pedra',.35)};/* rework: usados também pelas estradas das ilhas (populateRegion) */for(const me of (E._ruasIlha||[]))if(E.CAMINHO[me.userData.caminho])me.material=E.CAMINHO[me.userData.caminho];
     add(mk(1.3,.05,3.2,0),mkM(terra(1),0xb89f7a,-1,6,'terra',.75),1);
     add(mk(1.55,.06,3.2,1),mkM(terra(1),0xc2a882,-2,6,'terra',.6),2);
     add(mk(1.65,.07,3.2,2),mkM(terra(1),0xbba07a,-3,6,'terra',.6),3);
