@@ -1,0 +1,40 @@
+<!DOCTYPE html><html><head><meta charset="utf-8"><title>Revisão de personagens — 4 vistas</title><style>html,body{margin:0;height:100%;background:#111;overflow:hidden;font:12px system-ui;color:#ddd}#view{position:fixed;inset:0}#lbl{position:fixed;left:8px;top:6px;z-index:2}</style></head><body><div id="view"></div><div id="lbl"></div>
+<script src="js/01-three.js"></script>
+<script src="js/02-gltfloader.js"></script>
+<script src="js/03-meshopt.js"></script>
+<script src="js/04-skeletonutils.js"></script>
+<script src="js/05-castelos-vazio.js"></script>
+<script src="js/06-construtor-antigo.js"></script>
+<script>
+// ?antes=1 carrega as cópias de segurança de 11/12/2026 (visual anterior) para comparação
+(function(){const A=new URLSearchParams(location.search).get('antes'),bak='.bak-antes-personagens-20261211',mod=['07-forja6-nucleo.js','08-forja6-corpo.js','09-forja6-trajes.js','15-integracao.js','16-equipamento-v8.js'];
+ for(const f of ['07-forja6-nucleo.js','08-forja6-corpo.js','09-forja6-trajes.js','10-forja6-armas.js','11-forja6-montagem.js','12-anim-lobisomem.js','13-elenco.js','14-motor.js','15-integracao.js','16-equipamento-v8.js'])
+  document.write('<script src="js/'+f+(A&&mod.includes(f)?bak:'')+'"><\/script>');})();
+</script>
+<script>
+// Ferramenta de revisão (11/12/2026): ?cls=guardiao&tier=1&ref=0&fem=1&anim=idle&close=1
+// Mostra o MESMO herói em 4 vistas: frente · 3/4 · lado · costas. close=1 enquadra do quadril para cima.
+const Q=new URLSearchParams(location.search),T=E.T;E.init(document.getElementById('view'));
+const close=+Q.get('close')||0;
+const st=E.stage({bg:0x23262e,sky:0xe8dcc0,gr:0x2a2018,hi:.85,si:1.5,fogN:40,fogF:120,fov:close?16:24});
+const fl=new T.Mesh(new T.CircleGeometry(30,40),new T.MeshStandardMaterial({color:0x4a4034,roughness:.95}));fl.rotation.x=-Math.PI/2;fl.receiveShadow=true;st.scene.add(fl);
+const rim=new T.DirectionalLight(0x9fc4ff,.9);rim.position.set(-4,5,-6);st.scene.add(rim);
+const c=Q.get('cls')||'guardiao',tier=+(Q.get('tier')||1),ref=+(Q.get('ref')||0),fem=Q.get('fem');
+const mk=(slot,armor,dmg)=>({slot,nome:slot,rar:tier>=3?2:0,lv:1,tier,refine:ref,armor,dmg,bonus:{}});
+const L={cls:c,gender:fem?'f':(c==='feiticeira'||c==='cacadora'?'f':'m'),face:1,hair:1,hairColor:E.HAIRC[0],skin:E.SKINS[1],app:{},
+ equip:{elmo:Q.get('noelmo')?null:mk('elmo',2,0),armadura:mk('armadura',5,0),calca:mk('calca',2,0),luvas:mk('luvas',1,0),botas:mk('botas',2,0),arma:mk('arma',0,3),escudo:mk('escudo',3,0)}};
+const rots=[0,.8,Math.PI/2,Math.PI],gap=1.45;
+const heroes=rots.map((r,i)=>{const h=E.buildHero(L);h.root.position.set((i-1.5)*gap,0,0);h.root.rotation.y=r;st.scene.add(h.root);return h;});
+let tris=0;heroes[0].root.traverse(o=>{if(o.isMesh&&!o.userData.ink){const g=o.geometry;tris+=(g.index?g.index.count:g.attributes.position.count)/3;}});
+document.getElementById('lbl').textContent=c+' · tier '+tier+' · '+Math.round(tris)+' triângulos · frente | 3/4 | lado | costas';
+st.cam.position.set(0,close?1.55:1.15,close?16.5:9.2);st.cam.lookAt(0,close?1.45:1.0,0);
+// &rosto=1: close do rosto (vista de frente e 3/4) · &maos=1: close das mãos
+if(Q.get('rosto')||Q.get('maos')){const hd=heroes[0].root.getObjectByName('head');heroes[0].root.updateMatrixWorld(true);const hp=new T.Vector3();
+ if(Q.get('rosto')){hd.getWorldPosition(hp);hp.y+=.1;st.cam.fov=12;st.cam.position.set(hp.x+.25,hp.y+.02,hp.z+3.2);st.cam.lookAt(hp.x+.25,hp.y,hp.z);
+  heroes[1].root.position.x=heroes[0].root.position.x+.5;heroes[1].root.position.z=0;}
+ else{const hn=heroes[0].root.getObjectByName('hand.R');hn.getWorldPosition(hp);st.cam.fov=10;st.cam.position.set(hp.x,hp.y,hp.z+3);st.cam.lookAt(hp.x+.25,hp.y-.05,hp.z);heroes[1].root.position.x=heroes[0].root.position.x+.45;}
+ st.cam.updateProjectionMatrix();}
+const anim=Q.get('anim')||'idle';
+E.show(st.scene,st.cam,(dt,t)=>{heroes.forEach(h=>E.animHero(h,anim,t,0));});
+window.READY=1;
+</script></body></html>

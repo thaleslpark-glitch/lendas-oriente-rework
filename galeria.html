@@ -1,0 +1,30 @@
+<!DOCTYPE html><html><head><meta charset="utf-8"><title>Galeria de revisão</title><style>html,body{margin:0;height:100%;background:#111;overflow:hidden}#view{position:fixed;inset:0}</style></head><body><div id="view"></div>
+<script src="js/01-three.js"></script>
+<script src="js/02-gltfloader.js"></script>
+<script src="js/03-meshopt.js"></script>
+<script src="js/04-skeletonutils.js"></script>
+<script src="js/05-castelos-vazio.js"></script>
+<script src="js/06-construtor-antigo.js"></script>
+<script src="js/07-forja6-nucleo.js"></script>
+<script src="js/08-forja6-corpo.js"></script>
+<script src="js/09-forja6-trajes.js"></script>
+<script src="js/10-forja6-armas.js"></script>
+<script src="js/11-forja6-montagem.js"></script>
+<script src="js/12-anim-lobisomem.js"></script>
+<script src="js/13-elenco.js"></script>
+<script src="js/14-motor.js"></script>
+<script src="js/15-integracao.js"></script>
+<script src="js/16-equipamento-v8.js"></script>
+<script>
+// Galeria de revisão: ?cls=cacadora&tier=1&ref=0&zoom=1  (sem cls = as 4 classes lado a lado)
+const Q=new URLSearchParams(location.search),T=E.T;E.init(document.getElementById('view'));
+const st=E.stage({bg:0x1a1c22,sky:0xcfc0a0,gr:0x1a1208,hi:.7,si:1.2,fogN:30,fogF:80,fov:Q.get('zoom')?18:28});
+const fl=new T.Mesh(new T.CircleGeometry(20,40),new T.MeshStandardMaterial({color:0x2a231a,roughness:.9}));fl.rotation.x=-Math.PI/2;fl.receiveShadow=true;st.scene.add(fl);
+const cls=Q.get('cls')?[Q.get('cls')]:['guardiao','feiticeira','domador','cacadora'],tier=+(Q.get('tier')||1),ref=+(Q.get('ref')||0),fem=Q.get('fem');
+const heroes=cls.map((c,i)=>{const mk=(slot,armor,dmg)=>({slot,nome:slot,rar:tier>=3?2:0,lv:1,tier,refine:ref,armor,dmg,bonus:{}});
+ const L={cls:c,gender:fem?'f':(c==='feiticeira'||c==='cacadora'?'f':'m'),face:1,hair:1,hairColor:E.HAIRC[0],skin:E.SKINS[1],app:{},equip:{elmo:mk('elmo',2,0),armadura:mk('armadura',5,0),calca:mk('calca',2,0),luvas:mk('luvas',1,0),botas:mk('botas',2,0),arma:mk('arma',0,3),escudo:mk('escudo',3,0)}};
+ const h=E.buildHero(L);h.root.position.set((i-(cls.length-1)/2)*1.7,0,0);h.root.rotation.y=+(Q.get('rot')||0.35);st.scene.add(h.root);return h;});
+const zoom=Q.get('zoom');st.cam.position.set(0,zoom?2.05:1.6,zoom?4.2:8.5);st.cam.lookAt(0,zoom?1.75:1.1,0);
+E.show(st.scene,st.cam,(dt,t)=>{heroes.forEach(h=>E.animHero(h,'idle',t,0));});
+window.READY=1;
+</script></body></html>
