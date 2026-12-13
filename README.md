@@ -1,6 +1,6 @@
 # Lendas do Oriente · Ragnarok — Rework
 
-RPG de ação 3D no navegador (Three.js, tudo local, sem servidor). Junta a linha **Lendas Ragnarok** (jornada por níveis no estilo Ragnarok, personagens Forja 6) com recursos do **Lendas do Oriente v11** (traço a nanquim).
+RPG de ação 3D no navegador (Three.js, tudo local, sem servidor). Junta a linha **Lendas Ragnarok** (jornada por níveis no estilo Ragnarok, personagens Forja 6) com recursos do **Lendas do Oriente v11**: traço a nanquim, tela inicial animada, pedras pintadas e o modo obra.
 
 ## Jogar
 Abra o site do GitHub Pages deste repositório, clique em **Criar novo**, escolha classe, aparência, nome e dificuldade e depois **Começar a aventura**. O progresso fica salvo no seu navegador. Recomendado: Chrome ou Edge no computador (teclado e mouse).
@@ -9,7 +9,8 @@ Abra o site do GitHub Pages deste repositório, clique em **Criar novo**, escolh
 - **Setas:** mover · **Botão esquerdo (segurar):** mirar e atacar · **V:** seleciona o inimigo mais próximo · **A:** ataque automático no alvo
 - **1–0:** habilidades · **Q / W:** poções · **Espaço:** salto · **Z:** correr · **Botão direito + arrastar:** câmera · **Roda:** zoom
 - **M:** mapa e teleporte · **C** personagem · **I** inventário · **S** habilidades · **Esc** menu
-- Traço a nanquim: desligue com `#nohades` no fim do endereço.
+- **O:** modo obra — construa sua casa (1 Fundação, 2 Parede, 3 Porta, 4 Janela, 5 Telhado; R gira; botão direito remove). A casa fica salva no personagem.
+- Visual nanquim (cor, sombra chapada, hachura) com contorno suave. Desligue tudo com `#nohades` no fim do endereço. No console (F12): `E.HADES.tinta=1` volta o contorno forte do cenário.
 
 ## Jornada
 | Nível | Onde |
