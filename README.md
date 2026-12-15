@@ -24,3 +24,9 @@ Abra o site do GitHub Pages deste repositório, clique em **Criar novo**, escolh
 As missões da praça (Anciã Mei, Mestra Yara, Comandante Hao Lin) guiam a rota.
 
 Personagens e animações: KayKit Adventurers / Skeletons (CC0, Kay Lousberg). Demais modelos GLB vieram dos pacotes CC0 levantados no projeto Lendas do Oriente; origem arquivo a arquivo ainda a confirmar.
+
+## Visual novo (15/12/2026)
+- **Vila**: casas enxaimel, barracas, calçamento e sombras reais (`js/29-vila.js`). `#classico` no endereço volta ao visual anterior.
+- **Personagens, monstros e feras**: estilo cartoon heroico, com poses e movimentos novos (`js/30-postura.js` e `js/31-cartum.js`). `#posturaantiga` volta aos modelos anteriores.
+- **Conferir o elenco**: abra `revisao-mobs.html` (`?tipo=human|quad|outros&pag=0&anim=idle|walk|run|attack`).
+- Contorno a nanquim antigo: `E.HADES.estilo='nanquim'` no console.

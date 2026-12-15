@@ -102,7 +102,7 @@ F6.bodyDesc=function(R){const P=R.P,s=P.s,Y=R.Y,f=P.sex==='f';const TK=f?TORSO_F
    return b*s;};
   return {c,rx:r(k[0]),rzF:r(k[1]),rzB:r(k[2]),bump,w};};
  B.neckR=(t,off=0)=>{const y=lerp(chest.y+.21*s,head.y+.07*s,t);const z=lerp(chest.z+P.hunch*.06*s,head.z,t);const r=(.049+(f?-.01:.003*P.ms))*s*P.neck+off*s;
-  return {c:V(0,y,z+.005*s),rx:r*(1+.15*(1-t)),rzF:r*.95,rzB:r*1.02,w:[['chest',sstep(.4,0,t)],['neck',1-Math.abs(t-.45)*1.6],['head',sstep(.55,1,t)]]};};
+  return {c:V(0,y,z+.005*s),rx:r*(1+.15*(1-t)+.9*Math.min(1,P.hunch)*(1-t)*(1-t)),rzF:r*.95,rzB:r*(1.02+.5*Math.min(1,P.hunch)*(1-t)),w:[['chest',sstep(.4,0,t)],['neck',1-Math.abs(t-.45)*1.6],['head',sstep(.55,1,t)]]};};
  return B;};
 
 /* ---------- corpo nu (com cores das roupas por região) ----------
@@ -116,7 +116,7 @@ F6.buildBody=function(R,B,C){const P=R.P,s=P.s,f=P.sex==='f';const Y=R.Y;const Q
   const base=below?pants:top;const k=lerp(.8,1.08,yt)*(C.bare?1:(1-.12*gauss(y,1.06,.03)));
   r.cf=(a)=>{let c=tint(base,k*(1-.06*Math.max(0,-Math.sin(a))));if(C.bare&&!below)c=tint(skin,lerp(.9,1.03,yt));if(C.belly&&Math.sin(a)>.2)c=c.clone().lerp(lin(C.belly),Math.min(1,(Math.sin(a)-.2)*1.6)*.75);
    if(!C.bare&&!below&&C.vneck&&y>1.47&&Math.abs(a-Math.PI/2)<(y-1.47)*3.2)c=tint(skin,1);return c;};tr.push(r);}
- R.addS(F6.loft(R,tr,{N:Math.round(22*Q),capA:.02*s}),C.bare?'skin':'cloth');
+ R.addS(F6.loft(R,tr,{N:Math.round(22*Q),capA:.02*s,capB:.03*s}),C.bare?'skin':'cloth');
  // pescoço
  const nk=[];for(let i=0;i<=5;i++){const r=B.neckR(i/5);r.c2=tint(skin,lerp(.82,.98,i/5));nk.push(r);}
  R.addS(F6.loft(R,nk,{N:Math.round(14*Q)}),'skin');

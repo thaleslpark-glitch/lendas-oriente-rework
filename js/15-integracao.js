@@ -12,7 +12,7 @@ function wrap(root,clips,h){const mixer=new T.AnimationMixer(root);const acts={}
 const TPL={};
 E.buildUnit=function(id){const L=F6.ELENCO[id];if(!L)return E.buildHeroOld({cls:'guardiao',gender:'m',skin:0xc89a72,hair:1,hairColor:0x222222,face:0,cor:0x8a3a2a,cor2:0x3a2a1a});
  if(!TPL[id])TPL[id]=F6.build(L);const t=TPL[id];const sc=T.SkeletonUtils.clone(t.root);
- sc.traverse(o=>{if(o.isMesh)o.material=Array.isArray(o.material)?o.material.map(m=>m.clone()):o.material.clone();});const P=wrap(sc,t.clips,L.h||2);P.id=id;P.f6=1;P.quad=L.kind==='quad';P.gaitRefWalk=3;P.gaitRefRun=4.3;return P;};
+ sc.traverse(o=>{if(o.isMesh)o.material=Array.isArray(o.material)?o.material.map(m=>m.clone()):o.material.clone();});const P=wrap(sc,t.clips,L.h||2);P.id=id;P.f6=1;if(/^(orc|ogre|goblin|demon)$/.test(L.headType||''))P.mood='bravo';P.quad=L.kind==='quad';P.gaitRefWalk=3;P.gaitRefRun=4.3;return P;};
 E.buildSprite=E.buildUnit;
 E.hasUnit=id=>!!F6.ELENCO[id];E.unitName=id=>(F6.ELENCO[id]||{}).nome||id;E.unitH=id=>(F6.ELENCO[id]||{}).h||2;
 E.unitFac=id=>F6.FAC[(F6.ELENCO[id]||{}).fac]||'';

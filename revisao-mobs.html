@@ -1,0 +1,17 @@
+<!DOCTYPE html><html><head><meta charset="utf-8"><title>Revisão de mobs</title><style>html,body{margin:0;height:100%;background:#23262e;overflow:hidden;font:600 12px system-ui;color:#fff}#view{position:fixed;inset:0}.n{position:fixed;transform:translateX(-50%);text-shadow:0 1px 3px #000}</style></head><body><div id="view"></div>
+<script>
+// ?tipo=human|quad|outros · ?ids=a,b,c · &anim=idle|walk|attack · &rot=0.6 · &pag=0 · &n=10 · &t=segundos (pose congelada)
+for(const f of ['01-three.js','02-gltfloader.js','03-meshopt.js','04-skeletonutils.js','05-castelos-vazio.js','06-construtor-antigo.js','07-forja6-nucleo.js','08-forja6-corpo.js','09-forja6-trajes.js','10-forja6-armas.js','11-forja6-montagem.js','30-postura.js','31-cartum.js','12-anim-lobisomem.js','13-elenco.js','29-vila.js','14-motor.js','15-integracao.js','16-equipamento-v8.js'])document.write('<script src="js/'+f+'"><\/script>');
+</script>
+<script>
+const Q=new URLSearchParams(location.search),T=E.T;E.init(document.getElementById('view'));const N=+(Q.get('n')||10),C=N/2;
+const EL=window.E6||F6.E6||F6.ELENCO||{},all=Object.keys(EL),tipo=Q.get('tipo')||'human';
+let ids=Q.get('ids')?Q.get('ids').split(','):all.filter(k=>tipo==='outros'?!['human','quad'].includes(EL[k].kind):EL[k].kind===tipo);window.TOTAL=ids.length;window.ALL=all.length;
+ids=ids.slice((+Q.get('pag')||0)*N,((+Q.get('pag')||0)+1)*N);
+const st=E.stage({bg:0x5d6672,sky:0xdfe6ff,gr:0x6a5844,hi:.75,si:1.5,fogN:60,fogF:160,fov:20});E.r.shadowMap.enabled=true;E.r.shadowMap.type=T.PCFSoftShadowMap;st.scene.traverse(o=>{if(o.isDirectionalLight){o.castShadow=true;o.shadow.mapSize.set(2048,2048);}});
+const fl=new T.Mesh(new T.PlaneGeometry(60,60),new T.MeshStandardMaterial({color:0x24222a,roughness:.95}));fl.rotation.x=-Math.PI/2;fl.receiveShadow=true;st.scene.add(fl);
+const gx=tipo==='quad'?2.5:1.75,gz=4.6,us=ids.map((id,i)=>{let h;try{h=E.buildUnit(id);}catch(e){console.error(id,e.message);return null;}h.root.position.set((i%C-(C-1)/2)*gx,0,i<C?-gz/2:gz/2);h.root.rotation.y=+(Q.get('rot')||.55);st.scene.add(h.root);return h;});
+st.cam.position.set(0,5.6,17);st.cam.position.y=+(Q.get('cy')||5.6);st.cam.lookAt(0,+(Q.get('ly')||.95),.1);st.cam.fov=+(Q.get('fov')||(tipo==='quad'?24:19));st.cam.updateProjectionMatrix();
+const fx=Q.get('t'),an=Q.get('anim')||'idle';let el=0;E.show(st.scene,st.cam,(dt,t)=>{el+=dt;us.forEach(h=>h&&E.animHero(h,an,t,an==='attack'?+(Q.get('k')||.5):0,3));});
+ids.forEach((id,i)=>{const p=new T.Vector3((i%C-(C-1)/2)*gx,0,(i<C?-gz/2:gz/2)+.6);st.cam.updateMatrixWorld();p.project(st.cam);const d=document.createElement('div');d.className='n';d.textContent=id;d.style.left=(p.x+1)/2*innerWidth+'px';d.style.top=(1-p.y)/2*innerHeight+'px';document.body.appendChild(d);});window.READY=1;
+</script></body></html>

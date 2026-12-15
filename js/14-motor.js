@@ -452,7 +452,7 @@ E.postureMotion=function(P,st,t){
  const wl=P.root.getObjectByName('wing.L'),wr=P.root.getObjectByName('wing.R');if(wl&&wr){const look=P.look||{},ref=look.wingsRefine||0,step=ref>=15?4:ref>=10?3:ref>=6?2:ref>=3?1:0,amp=[.045,.065,.082,.105,.13][step];const rate={penas:1.9,morcego:1.35,cristal:1.05,fogo:2.25,sombra:1.55}[look.wings]||1.5;const flap=Math.sin(t*rate)*amp;wl.rotation.z=flap;wr.rotation.z=-flap;wl.rotation.x=Math.cos(t*rate*.7)*amp*.3;wr.rotation.x=-wl.rotation.x;}
 };
 // v9: biblioteca de expressões (6 no início). boca 0–1,3 · sobrancelha [desce, inclina] · pálpebra 0 aberta–1 fechada · veia de raiva · gota de suor
-E.EXPR={neutro:{boca:.04,sy:0,sr:0,palp:0,marca:0,suor:0},grito:{boca:1.3,sy:-.006,sr:.42,palp:.12,marca:0,suor:0},raiva:{boca:.32,sy:-.007,sr:.5,palp:.28,marca:1,suor:0},
+E.EXPR={bravo:{boca:.95,sy:-.004,sr:.3,palp:.18,marca:0,suor:0},neutro:{boca:.04,sy:0,sr:0,palp:0,marca:0,suor:0},grito:{boca:1.3,sy:-.006,sr:.42,palp:.12,marca:0,suor:0},raiva:{boca:.32,sy:-.007,sr:.5,palp:.28,marca:1,suor:0},
  dor:{boca:.7,sy:.004,sr:-.38,palp:.6,marca:0,suor:1},alegria:{boca:.75,sy:.003,sr:-.08,palp:1,marca:0,suor:0},surpresa:{boca:.85,sy:.009,sr:-.05,palp:0,marca:0,suor:1}};
 E.faceExpr=function(P,clip,dt,t){if(!P.fx){P.fx={b:{}};for(const n of ['boca','marca','suor','sobr.L','sobr.R','palp.L','palp.R']){const b=P.root.getObjectByName(n);if(b)P.fx.b[n]={b,y0:b.position.y};}P.fx.cur=Object.assign({},E.EXPR.neutro);P.fx.blink=2+Math.random()*3;}
  const F=P.fx;if(!F.b.boca)return;let want=P.forceExpr||({Atacar:'grito',Dano:'dor',Morrer:'dor',Vitória:'alegria',Defender:'raiva'})[clip]||P.mood||'neutro';const E2=E.EXPR[want]||E.EXPR.neutro;const k=Math.min(1,dt*12);
