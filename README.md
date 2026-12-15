@@ -9,6 +9,8 @@ Abra o site do GitHub Pages deste repositório, clique em **Criar novo**, escolh
 Com o Supabase configurado, a tela inicial pede **criar conta ou entrar** — só usuário e senha, sem e-mail, com nome reservado e um código de recuperação. O progresso fica salvo na conta (vale em qualquer aparelho), os outros jogadores aparecem no mundo com nome e nível, e **Enter** abre o chat. Sem configuração o jogo segue offline, como antes.
 Como ativar (5 minutos, grátis): [`online/LEIA-ME.md`](online/LEIA-ME.md). Código: `js/32-online.js`, `js/00-online-config.js`, `online/supabase.sql`.
 
+Direção de arte (referências de outros jogos, proporções, identidade por classe, estradas): [`docs/DIRECAO-ARTE-REFERENCIAS.md`](docs/DIRECAO-ARTE-REFERENCIAS.md).
+
 ## Controles
 - **Setas:** mover · **Botão esquerdo (segurar):** mirar e atacar · **V:** seleciona o inimigo mais próximo · **A:** ataque automático no alvo
 - **1–0:** habilidades · **Q / W:** poções · **Espaço:** salto · **Z:** correr · **Botão direito + arrastar:** câmera · **Roda:** zoom
