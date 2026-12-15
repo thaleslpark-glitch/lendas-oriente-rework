@@ -11,8 +11,8 @@ const ARM=F6.PROF.ARM;for(const r of ARM){const u=r[0],k=1+.3*gauss(u,.39,.09)+.
 for(const r of F6.PROF.LEG){const k=1-.16*gauss(r[0],.0,.11)+.12*gauss(r[0],.6,.12)+.1*gauss(r[0],.8,.08);for(let i=1;i<4;i++)r[i]*=k;}
 for(const r of F6.PROF.TORSO_M){const k=1-.07*gauss(r[0],1.06,.1)+.07*gauss(r[0],1.48,.13);r[1]*=k;r[2]*=1+.1*gauss(r[0],1.42,.1);}
 const bp=F6.bodyParams;F6.bodyParams=function(L){const P=bp(L),f=P.sex==='f',k=L.kind;P.kind=k;
- P.legL*=f?.88:.82;P.hand*=f?1.06:1.2;P.neck*=f?1:1.14;P.sh*=f?1:1.05;P.ms*=f?1:1.12;P.s*=1.03;
- P.cab=k==='golem'?1.05:k==='elemental'?1.2:k==='skeleton'?1.36:GRANDE(L.headType)?1.36:/goblin/.test(L.headType||'')?1.22:f?1.4:1.42;if(P.headS>1.1)P.cab/=Math.pow(P.headS,.5);
+ P.legL*=f?.98:.96;P.hand*=f?1.06:1.2;P.neck*=f?1:1.14;P.sh*=f?1:1.05;P.ms*=f?1:1.12;P.s*=1.03;
+ P.cab=k==='golem'?1.0:k==='elemental'?1.1:k==='skeleton'?1.12:GRANDE(L.headType)?1.14:/goblin/.test(L.headType||'')?1.18:f?1.1:1.12;if(P.headS>1.1)P.cab/=Math.pow(P.headS,.5);
  P.mao=k==='golem'?1.18:f?1.08:1.2;P.pe=f?1.08:1.24;return P;};
 // ---------- crânio: caixa arredondada, têmpora, maçã do rosto e queixo quadrado ----------
 F6.skull=function(P,o={}){const s=P.s,f=P.sex==='f',hs=P.headS*(f?.95:1),bruto=(o.wide||1)>=1.1&&(o.chin||1)>1.35;
