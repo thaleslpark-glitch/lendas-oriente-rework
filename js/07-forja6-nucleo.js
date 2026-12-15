@@ -51,6 +51,11 @@ function makeMat(kind,color){const k=KIND[kind]||KIND.cloth;
     .replace('#include <color_fragment>','#include <color_fragment>\n float pH6=patH6(vOP6,'+pat+'.0);\n diffuseColor.rgb*=mix('+(pat<=2?'.82':pat===5?'.93':'.9')+',1.0,pH6);')
     .replace('#include <normal_fragment_maps>','#include <normal_fragment_maps>\n {vec3 dpx6=dFdx(-vViewPosition),dpy6=dFdy(-vViewPosition);float hx6=dFdx(pH6),hy6=dFdy(pH6);vec3 ra6=cross(dpy6,normal),rb6=cross(normal,dpx6);float det6=dot(dpx6,ra6);vec3 gr6=sign(det6)*(hx6*ra6+hy6*rb6);normal=normalize(abs(det6)*normal-gr6*'+(pat<=2?'.6':pat===5?'.25':pat===3?'.12':'.4')+');}');};
   m.customProgramCacheKey=()=>'f6pat'+pat;}
+ // 15/12/2026: LUZ DE CONTORNO (rim) — realça o volume arredondado e a silhueta contra o chão; tira o ar de poliedro facetado
+ const RIM={metal:.16,dark:.14,gold:.14,gem:.1,glow:0,flame:0,eye:0}[kind];const rim=RIM==null?.26:RIM;
+ if(rim>0){const prev2=m.onBeforeCompile,ck=m.customProgramCacheKey;m.onBeforeCompile=function(sh,r){if(prev2)prev2.call(this,sh,r);
+   sh.fragmentShader=sh.fragmentShader.replace('#include <tonemapping_fragment>','{float rim6=pow(1.0-clamp(abs(dot(normalize(normal),normalize(vViewPosition))),0.0,1.0),2.4);gl_FragColor.rgb+=mix(vec3(1.0,.94,.82),diffuseColor.rgb*1.4,.4)*rim6*'+rim.toFixed(2)+';}\n#include <tonemapping_fragment>');};
+  m.customProgramCacheKey=function(){return (ck?ck.call(this):'')+'|rim'+rim;};}
  return m;}
 F6.PATGLSL=`
 float h6(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}
