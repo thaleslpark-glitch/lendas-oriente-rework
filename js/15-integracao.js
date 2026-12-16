@@ -10,9 +10,12 @@ function wrap(root,clips,h){const mixer=new T.AnimationMixer(root);const acts={}
  const mats=[];root.traverse(o=>{if(o.isMesh){o.castShadow=true;o.frustumCulled=false;(Array.isArray(o.material)?o.material:[o.material]).forEach(m=>{if(m.emissive)m.userData.e0=m.emissive.clone();mats.push(m);});}});
  return {nb:1,root,mixer,acts,mats,h,cur:null,lt:null};}
 const TPL={};
+// 16/12/2026: montar uma espécie pela 1ª vez custa centenas de ms. O jogo pergunta se o molde existe e o prepara no carregamento ou com o herói parado.
+const molde=id=>{if(!TPL[id]){const o=F6.build(F6.ELENCO[id]);TPL[id]={root:o.root,clips:o.clips};/* as peças soltas usadas na montagem (dezenas de MB somadas) são descartadas */if(o.rig)o.rig.parts=[];}return TPL[id];};
+E.moldePronto=id=>!id||!F6.ELENCO[id]||!!TPL[id];E.prepararMolde=id=>{if(E.moldePronto(id))return false;molde(id);return true;};
 E.buildUnit=function(id){const L=F6.ELENCO[id];if(!L)return E.buildHeroOld({cls:'guardiao',gender:'m',skin:0xc89a72,hair:1,hairColor:0x222222,face:0,cor:0x8a3a2a,cor2:0x3a2a1a});
- if(!TPL[id])TPL[id]=F6.build(L);const t=TPL[id];const sc=T.SkeletonUtils.clone(t.root);
- sc.traverse(o=>{if(o.isMesh)o.material=Array.isArray(o.material)?o.material.map(m=>m.clone()):o.material.clone();});const P=wrap(sc,t.clips,L.h||2);P.id=id;P.f6=1;if(/^(orc|ogre|goblin|demon)$/.test(L.headType||''))P.mood='bravo';P.quad=L.kind==='quad';P.gaitRefWalk=3;P.gaitRefRun=4.3;return P;};
+ const t=molde(id);const sc=T.SkeletonUtils.clone(t.root);
+ sc.traverse(o=>{if(o.isMesh)o.material=Array.isArray(o.material)?o.material.map(m=>m.clone()):o.material.clone();});const P=wrap(sc,t.clips,L.h||2);sc.traverse(o=>{if(o.isSkinnedMesh){const g=o.geometry;if(!g.userData.folga){g.userData.folga=1;g.computeBoundingSphere();g.boundingSphere.radius*=1.6;}o.frustumCulled=true;}});/* 16/12: fora da tela (ou fora do mapa de sombra) não é desenhado; a folga cobre golpes e quedas */P.id=id;P.f6=1;if(/^(orc|ogre|goblin|demon)$/.test(L.headType||''))P.mood='bravo';P.quad=L.kind==='quad';P.gaitRefWalk=3;P.gaitRefRun=4.3;return P;};
 E.buildSprite=E.buildUnit;
 E.hasUnit=id=>!!F6.ELENCO[id];E.unitName=id=>(F6.ELENCO[id]||{}).nome||id;E.unitH=id=>(F6.ELENCO[id]||{}).h||2;
 E.unitFac=id=>F6.FAC[(F6.ELENCO[id]||{}).fac]||'';
@@ -67,6 +70,7 @@ MT.n_gorrak=boss('gorrak',{lv:13,hp:2400,dmg:38,xp:1200,ouro:[260,400],r:1.4});
 MT.n_senhor_brasas=boss('senhor_brasas',{lv:16,hp:3600,dmg:46,xp:2000,ouro:[400,600],alc:9,cdA:2,ranged:1,pc:0xff7a1a,r:1.5});
 MT.n_senhora_inverno=boss('senhora_inverno',{lv:14,hp:2800,dmg:40,xp:1400,ouro:[300,460],alc:9,cdA:2.2,ranged:1,pc:0x9ae8ff});
 MT.n_caveira=boss('caveira_dourada',{lv:8,hp:1450,dmg:25,xp:700,ouro:[180,280],r:1.15,alc:6.5,cdA:2.35,ranged:1,pc:0xffc642});
+MT.lobo.molde='lobo_cinza';MT.esq.molde='esqueleto';MT.oni.molde='ogro';MT.rei.molde='rei_lich';
 MT.lobo.build=()=>E.buildUnit('lobo_cinza');MT.lobo.n='Lobo Cinzento';
 MT.esq.build=()=>E.buildUnit('esqueleto');MT.esq.n='Esqueleto Guerreiro';MT.esq.h=2;
 MT.oni.build=()=>E.buildUnit('ogro');MT.oni.n='Ogro da Colina Vermelha';MT.oni.esc=1;MT.oni.h=3.3;

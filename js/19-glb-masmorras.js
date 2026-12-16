@@ -111,16 +111,16 @@ function clips(info,id,H,B){const b=n=>id+'_'+n,p0=n=>B[n].position.toArray();co
   clip('Dano',.45,[[b('chest'),[[0,[0,0,0]],[.3,[-.35,0,.1]],[1,[0,0,0]]]],[b('head'),[[0,[0,0,0]],[.3,[-.3,0,0]],[1,[0,0,0]]]],[b('hips'),[[0,P('hips')],[.3,P('hips',0,-.05*H)],[1,P('hips')]],1]]),
   clip('Morrer',1.3,[[b('root'),[[0,[0,0,0]],[.55,[-.9,0,.1]],[.8,[-1.52,0,.12]],[1,[-1.45,0,.12]]]],[b('armL'),[[0,[0,0,.1]],[1,[-.6,0,.9]]]],[b('armR'),[[0,[0,0,-.1]],[1,[-.6,0,-.9]]]],[b('head'),[[0,[0,0,0]],[1,[-.3,.4,0]]]]])];}
 // ---------- carga em segundo plano ----------
-E.GLB_READY={};let started=0;
+E.GLB_READY={};E.GLB_FALHOU={};let started=0;
 function parseOne(key){return new Promise(res=>{const info=G[key],raw=window.GLBD&&window.GLBD[info.f];if(!raw||!T.GLTFLoader)return res(0);
  try{const L=new T.GLTFLoader();if(window.MeshoptDecoder)L.setMeshoptDecoder(MeshoptDecoder);const bin=Uint8Array.from(atob(raw),c=>c.charCodeAt(0)).buffer;
   L.parse(bin,'',g=>{try{const r=rig(g.scene,info,'gx_'+key);if(r){E.GLTF['gx_'+key]=r;E.GLB_READY[key]=1;}}catch(e){console.warn('auto-rig',key,e);}delete window.GLBD[info.f];res(1);},e=>{console.warn('glb',key,e);res(0);});}catch(e){console.warn('glb',key,e);res(0);}});}
 function loadScript(src){if(document.__embedLoad&&document.__embedLoad(src))return Promise.resolve(1);return new Promise(res=>{const s=document.createElement('script');s.src=src;s.onload=()=>res(1);s.onerror=()=>res(0);document.head.appendChild(s);});}
-E.loadDungeonModels=async function(prio){if(started&&!prio)return;started=1;if(window.MeshoptDecoder)await MeshoptDecoder.ready;const keys=Object.keys(G);
+E.loadDungeonModels=async function(prio){if(started&&!prio)return;started=1;if(window.MeshoptDecoder)await MeshoptDecoder.ready;const keys=prio?prio.filter(k=>G[k]):Object.keys(G);/* 16/12: com lista, carrega só a lista */
  if(prio)keys.sort((a,b)=>(prio.includes(b)?1:0)-(prio.includes(a)?1:0));
- for(const k of keys){if(E.GLB_READY[k]||G[k].loading)continue;G[k].loading=1;await loadScript('modelos-glb/'+G[k].f+'.js');await parseOne(k);await new Promise(r=>setTimeout(r,30));}
- E.GLB_ALL=1;};
-addEventListener('load',()=>setTimeout(()=>E.loadDungeonModels(),2500));
+ for(const k of keys){if(E.GLB_READY[k]||G[k].loading)continue;G[k].loading=1;await loadScript('modelos-glb/'+G[k].f+'.js');await parseOne(k);if(!E.GLB_READY[k])E.GLB_FALHOU[k]=1;await new Promise(r=>setTimeout(r,30));}
+ };
+// 16/12/2026: antes os 29 modelos (24 MB) eram lidos logo após entrar no jogo, travando a caminhada. Agora vêm ao chegar perto de quem os usa (perfTick) ou ao entrar na masmorra.
 // unidade do jogo (se o modelo ainda não chegou, usa um corpo provisório)
 E.buildGlb=function(key){const id='gx_'+key,g=E.GLTF[id],info=G[key];if(g&&T.SkeletonUtils&&E.wrapNB){const sc=T.SkeletonUtils.clone(g.scene);sc.traverse(o=>{if(o.isMesh){o.material=o.material.clone();o.material.skinning=true;o.castShadow=true;}});const P=E.wrapNB(sc,g.animations,info.h);P.glb=1;P.id=id;return P;}
  const P=E.buildHeroOld({cls:'guardiao',gender:'m',skin:0x8a7a6a,hair:5,hairColor:0x222222,face:1,cor:0x3a2a3a,cor2:0x6a4a5a,eye:0xff4a3a});P.id=id;return P;};

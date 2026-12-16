@@ -177,7 +177,7 @@ V.marcar=function(scene){scene.traverse(o=>{if(!o.isMesh||o.userData.smb)return;
   if(m.isMeshBasicMaterial||m.isShaderMaterial||(m.transparent&&m.opacity<.9)||m.side===T.BackSide||o===E.TERRAIN||chao[g.type]&&!m.alphaTest){o.castShadow=false;return;}
   if(m.alphaTest&&m.map&&!o.isSkinnedMesh&&!o.customDepthMaterial&&!Array.isArray(o.material))o.customDepthMaterial=prof(m);
   if(!g.boundingSphere)g.computeBoundingSphere();o.getWorldScale(esc);const R=g.boundingSphere.radius*esc.x;o.castShadow=o.isInstancedMesh?!(o.count>500&&R<.5)&&!/limite/.test(o.name):R>.07&&R<140;});};
-V.tick=function(dt,S,r,scene){if(!V.on)return;const q=V.SOMBRA;if((q.n++)%q.cada===0)r.shadowMap.needsUpdate=true;q.t-=dt;if(q.t>0)return;q.t=.9;V.marcar(scene);
+V.tick=function(dt,S,r,scene){if(!V.on)return;const q=V.SOMBRA;if((q.n++)%q.cada===0)r.shadowMap.needsUpdate=true;if(q.cena!==scene)q.cena=null;else{const f=scene.children;for(let i=Math.ceil(f.length/45);i>0&&f.length;i--){q.i=((q.i||0)+1)%f.length;V.marcar(f[q.i]);}}q.t-=dt;if(q.t>0)return;q.t=.9;if(!q.cena){q.cena=scene;V.marcar(scene);}
  // árvore longe do jogador não entra no mapa de sombra
  for(const g of E.VEG||[]){const c=g.userData.c;if(!c)continue;const perto=Math.hypot(c[0]-S.pos.x,c[1]-S.pos.z)<52;if(g.userData.sbP!==perto||g.userData.sbN!==g.children.length){g.userData.sbP=perto;g.userData.sbN=g.children.length;g.traverse(o=>{if(o.isMesh){if(o.userData.sbO==null)o.userData.sbO=o.castShadow;o.castShadow=perto&&o.userData.sbO;}});}}};
 // luz da hora: dourada e inclinada de dia, azul de lua à noite. Nunca vem de baixo do chão.
