@@ -4,6 +4,10 @@
    - No toque: analógico à esquerda (vira as setas), botões de ação à direita, toque no chão anda/ataca
      (o motor já trata o toque como clique), dois dedos giram a câmera e a pinça dá zoom.
    - Tela acesa durante a partida (Wake Lock) e aviso para deitar o celular.
+   - HUD compacto no toque (esconde Atq/Def/Exp/Gold e os botões C/I/S/T/B/H/Esc, que já estão na barra de cima).
+     ?hudcompleto volta ao HUD inteiro (fica guardado); ?hudcompacto liga de novo.
+   - Qualidade pelo aparelho: resolução interna menor em celular com pouca memória ou poucos núcleos.
+     ?qualidade=baixa|media|alta força um nível (fica guardado); ?qualidade=auto volta ao automático.
    Forçar no PC: adicione ?toque ao endereço. Desligar no celular: ?semtoque. */
 (()=>{
 'use strict';
@@ -38,13 +42,19 @@ html.lc-toque canvas{touch-action:none}
 #lcTop .lc-s{width:46px;height:30px;font:800 10px 'Nunito Sans',sans-serif;border-radius:9px;color:#f3e6c4;text-shadow:0 1px 2px #000;padding:0;
  background:radial-gradient(circle at 35% 30%,#4a3f2bdd,#15120cdd)!important;border:2px solid #c9a75acc;box-shadow:0 3px 10px #0008}
 /* a barra de cima fica acima do mapa e dos painéis: MENU (Esc) fecha o que estiver aberto */
-#lcTop{position:fixed;z-index:9000;display:none;top:calc(8px + env(safe-area-inset-top));right:calc(8px + env(safe-area-inset-right));display:flex;gap:6px}
+#lcTop{position:fixed;z-index:9000;display:none;top:calc(8px + env(safe-area-inset-top));right:calc(8px + env(safe-area-inset-right));gap:6px}
 #lcTop.on{display:flex}
 #lcTop .lc-b{position:static}
 #lcDeite{position:fixed;inset:0;z-index:9999;display:none;place-items:center;text-align:center;padding:30px;
  background:#0b0a08f2;color:#f3e6c4;font:700 18px Cinzel,serif}
 #lcDeite span{display:block;font:400 14px 'Nunito Sans',sans-serif;margin-top:10px;color:#c5bcaa}
 @media (orientation:portrait){html.lc-toque.lc-jogo #lcDeite{display:grid}}
+/* HUD compacto: a 2ª linha da barra de baixo (atributos + botões de painel) sai; os painéis ficam na barra de cima */
+html.lc-hudc #hud .wy-row2{display:none!important}
+#lcTop .lc-b{position:relative}
+#lcTop .lc-n{position:absolute;top:-6px;right:-6px;min-width:16px;height:16px;padding:0 3px;border-radius:8px;background:#d9472b;color:#fff;
+ font:800 10px/16px 'Nunito Sans',sans-serif;text-align:center;box-shadow:0 1px 4px #000a;display:none}
+#lcTop .lc-n.on{display:block}
 `;
 const st=document.createElement('style');st.id='lc-celular-css';st.textContent=css;document.head.appendChild(st);
 
@@ -63,7 +73,7 @@ const ctl=document.createElement('div');ctl.id='lcCtl';
 // bottom é medido a partir do topo da barra de baixo do HUD (--lc-base, calculada em tique())
 const dir=(r,b)=>`right:calc(${r}px + env(safe-area-inset-right));bottom:calc(var(--lc-base,112px) + ${b}px + env(safe-area-inset-bottom))`;
 const topo=document.createElement('div');topo.id='lcTop';
-topo.innerHTML=`<button class="lc-b lc-s" data-k="m">MAPA</button><button class="lc-b lc-s" data-k="i">BOLSA</button><button class="lc-b lc-s" data-k="s">HAB.</button><button class="lc-b lc-s" data-k="c">PERS.</button><button class="lc-b lc-s" data-k="Escape">MENU</button>`;
+topo.innerHTML=`<button class="lc-b lc-s" data-k="m">MAPA</button><button class="lc-b lc-s" data-k="i">BOLSA</button><button class="lc-b lc-s" data-k="s">HAB.</button><button class="lc-b lc-s" data-k="c">PERS.<span class="lc-n" id="lcPts"></span></button><button class="lc-b lc-s" data-k="t">CÂM.</button><button class="lc-b lc-s" data-k="Escape">MENU</button>`;
 ctl.innerHTML=`<div id="lcJoy"><div id="lcKnob"></div></div>
 <button class="lc-b lc-g" data-k="a" style="${dir(178,4)}">ATACA</button>
 <button class="lc-b lc-m" data-k="v" style="${dir(250,60)}">ALVO</button>
@@ -120,6 +130,47 @@ function fimDedo(e){if(!dedos.has(e.pointerId))return;dedos.delete(e.pointerId);
 addEventListener('pointerup',fimDedo,true);addEventListener('pointercancel',fimDedo,true);
 E.CELULAR.zoom=()=>zoom;
 
+// ---------- HUD compacto ----------
+function guardado(chave,param,valores){let v=null;try{v=localStorage.getItem(chave);}catch(_){}
+  const m=url.match(new RegExp('[?&#]'+param+'(?:=([a-z]+))?\\b'));
+  if(m){v=m[1]||'1';if(valores&&!valores.includes(v))v=null;try{v&&v!=='auto'?localStorage.setItem(chave,v):localStorage.removeItem(chave);}catch(_){}}
+  return v;}
+let hudc=true;
+if(/[?&#]hudcompleto\b/.test(url)){hudc=false;try{localStorage.setItem('lendas_cel_hud','completo');}catch(_){}}
+else if(/[?&#]hudcompacto\b/.test(url)){try{localStorage.removeItem('lendas_cel_hud');}catch(_){}}
+else{try{hudc=localStorage.getItem('lendas_cel_hud')!=='completo';}catch(_){}}
+document.documentElement.classList.toggle('lc-hudc',hudc);
+E.CELULAR.hudCompacto=()=>hudc;
+// o motor só reajusta a escala da barra de baixo no resize: avisa uma vez quando o HUD aparece
+// e, no compacto, limita a barra a 22% da altura (o motor deixa até 30%), para sobrar mais tela para o jogo
+function barraHud(){const b=document.getElementById('hSlots');if(!b)return null;let el=b;while(el.parentElement&&el.parentElement.id!=='hud')el=el.parentElement;return el;}
+function encolherHud(){if(!hudc)return;const el=barraHud();if(!el)return;
+  const z=parseFloat(el.style.zoom)||1,h=el.getBoundingClientRect().height/z;if(!h)return;
+  const k=Math.min(z,innerHeight*.22/h);if(k<z-.005){el.style.zoom=String(k);
+    document.documentElement.style.setProperty('--hudBottom',Math.round(innerHeight-el.getBoundingClientRect().top)+'px');}}
+addEventListener('resize',()=>setTimeout(encolherHud,0));
+let hudAjustado=false;
+function ajustarHud(){if(hudAjustado||!document.getElementById('hSlots'))return;hudAjustado=true;
+  dispatchEvent(new Event('resize'));setTimeout(()=>dispatchEvent(new Event('resize')),400);}
+E.CELULAR.encolherHud=encolherHud;
+// bolinha de pontos para distribuir (o motor mostra em #hPts, que some junto com a 2ª linha)
+function pontos(){const o=document.getElementById('hPts'),n=document.getElementById('lcPts');if(!o||!n)return;
+  const t=(o.textContent||'').trim();n.textContent=t;n.classList.toggle('on',!!t&&t!=='0');}
+
+// ---------- qualidade pelo aparelho ----------
+// O motor já baixa a resolução até 80% se o FPS cair; aqui um fator a mais multiplica tudo em aparelho fraco.
+// set/getPixelRatio do renderer são embrulhados para o motor continuar vendo os próprios números.
+const NIVEIS={alta:1,media:.85,baixa:.7};
+function nivelAuto(){const mem=navigator.deviceMemory||0,cpu=navigator.hardwareConcurrency||0;
+  if((mem&&mem<=2)||(cpu&&cpu<=4))return'baixa';if((mem&&mem<=4)||(cpu&&cpu<=6))return'media';return'alta';}
+const forcado=guardado('lendas_cel_qualidade','qualidade',['baixa','media','alta','auto']);
+const nivel=forcado&&NIVEIS[forcado]?forcado:nivelAuto(),fator=NIVEIS[nivel];
+E.CELULAR.qualidade={nivel,fator,auto:!(forcado&&NIVEIS[forcado])};
+function embrulharRenderer(){const r=E.r;if(!r||r.__lcFator||fator===1)return;
+  const set=r.setPixelRatio.bind(r),get=r.getPixelRatio.bind(r);r.__lcFator=fator;
+  r.setPixelRatio=v=>set(v*fator);r.getPixelRatio=()=>get()/fator;
+  r.setPixelRatio(get());r.setSize(innerWidth,innerHeight);}
+
 // ---------- estado da partida: mostrar controles, tela acesa ----------
 let lock=null,pedindo=false,ultimaFalha=0;
 async function pedirTela(){if(lock||pedindo||!navigator.wakeLock||document.visibilityState!=='visible'||Date.now()-ultimaFalha<15000)return;
@@ -130,7 +181,7 @@ function emJogo(){const h=document.getElementById('hud');if(!h||!h.isConnected)r
 E.CELULAR.emJogo=emJogo;E.CELULAR.tela=()=>!!lock;
 function base(){const b=document.querySelector('#hud #hSlots');if(!b)return;let t=innerHeight;let el=b;while(el.parentElement&&el.parentElement.id!=='hud')el=el.parentElement;
   const r=el.getBoundingClientRect();if(r.height)t=Math.min(t,r.top);document.documentElement.style.setProperty('--lc-base',Math.max(8,Math.round(innerHeight-t+6))+'px');}
-function tique(){const j=emJogo();if(j)base();ctl.classList.toggle('on',j);topo.classList.toggle('on',j);document.documentElement.classList.toggle('lc-jogo',j);
+function tique(){const j=emJogo();embrulharRenderer();if(j){ajustarHud();encolherHud();pontos();base();}ctl.classList.toggle('on',j);topo.classList.toggle('on',j);document.documentElement.classList.toggle('lc-jogo',j);
   if(j)pedirTela();else{soltarTela();if(down.size)soltarTudo();}}
 setInterval(tique,500);
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState!=='visible'){soltarTudo();joyEnd();}else tique();});
