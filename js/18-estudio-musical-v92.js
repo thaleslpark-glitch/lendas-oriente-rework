@@ -82,5 +82,19 @@
  $('#muPlay').addEventListener('click',play);$('#muStop').addEventListener('click',stop);
  $('#muReset').addEventListener('click',()=>{data.tracks=empty();save();render();});
  function generate(){const r=(a,b)=>Math.floor(Math.random()*(b-a+1))+a;data.tracks=empty();for(let i=0;i<16;i++){if(i%4===0)data.tracks.kick[i]=1;if(Math.random()<.35)data.tracks.bass[i]=r(1,7);if(i%4===2)data.tracks.hat[i]=1;if(i===4||i===12)data.tracks.snare[i]=1;if((i%4===2)&&Math.random()<.5)data.tracks.chord[i]=1;if(Math.random()<.16)data.tracks.perc[i]=1;if(Math.random()<.12)data.tracks.lead[i]=1<<r(0,11);}data.preset='random';}
+ // v13: PRODUTOR DO JOGO — o mesmo compositor da trilha (js/45-compositor.js) escreve uma faixa inteira aqui no estúdio:
+ // intro, build, drop, break, drop B e outro, com progressão, motivo que varia e baixo crispy/rasgado.
+ (function(){const L=window.E&&window.E.COMPOSITOR_LIB,acts=document.querySelector('#mMusic .music-actions');if(!L||!acts)return;
+  const box=document.createElement('div');box.className='music-actions';box.style.cssText='margin-top:8px;flex-wrap:wrap';
+  box.innerHTML='<strong style="color:#f6e1a6">Produtor do jogo</strong><select id="muCompGen"><option value="eh">Electro house (128)</option><option value="psy">Electro-trance rasgado (140)</option><option value="amb">Ambiente (86)</option></select><select id="muCompReg">'+Object.keys(L.REGIAO).map(k=>'<option value="'+k+'">'+k+'</option>').join('')+'</select><button class="gbtn prim" id="muComp">🎼 Compor faixa</button><button class="gbtn" id="muCompNext">⏭ Outra</button><button class="gbtn" id="muCompStop">■</button><span class="music-status" id="muCompInfo">Escreve uma faixa inteira com seções e progressão.</span>';
+  acts.after(box);
+  let C=null,timerC=null,nextT=0,bus=null,seed=(Date.now()>>>0);
+  function info(){const i=window.E.TRILHA_AGORA;if(i)$('#muCompInfo').textContent=`“${i.faixa}” · ${i.genero} · ${i.tom} · ${i.bpm} BPM · ${i.progressao} · ${i.secao} (${i.loop+1}/${i.de})`;}
+  function startC(){if(!ensureAudio())return;ctx.resume();stop();stopC();bus=ctx.createGain();bus.gain.value=1.2;bus.connect(master);C=L.create({ac:ctx,seed:seed++});nextT=ctx.currentTime+.1;const g=$('#muCompGen').value,r=$('#muCompReg').value;
+   const tick=()=>{if(nextT-ctx.currentTime<1.2){nextT+=C.loop({out:bus,genre:g,region:r,t:nextT});info();}};tick();timerC=setInterval(tick,200);}
+  function stopC(){if(timerC){clearInterval(timerC);timerC=null;}if(bus&&ctx){bus.gain.setTargetAtTime(0,ctx.currentTime,.05);const b0=bus;setTimeout(()=>{try{b0.disconnect();}catch(_){}},600);bus=null;}}
+  $('#muComp').addEventListener('click',startC);$('#muCompNext').addEventListener('click',startC);$('#muCompStop').addEventListener('click',stopC);
+  $('#bMusicClose').addEventListener('click',stopC);
+ })();
  render();
 })();
