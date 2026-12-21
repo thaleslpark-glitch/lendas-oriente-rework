@@ -1,0 +1,18 @@
+{
+  "name": "Lendas do Oriente · Ragnarok",
+  "short_name": "Lendas",
+  "description": "RPG de ação 3D no navegador: jornada por níveis, masmorras e a Cidade de Jade.",
+  "lang": "pt-BR",
+  "start_url": "./?origem=app",
+  "scope": "./",
+  "display": "fullscreen",
+  "display_override": ["fullscreen", "standalone"],
+  "orientation": "landscape",
+  "background_color": "#0f0d0a",
+  "theme_color": "#1d5c4c",
+  "icons": [
+    { "src": "assets/icones/lendas-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "assets/icones/lendas-512.png", "sizes": "512x512", "type": "image/png" },
+    { "src": "assets/icones/lendas-mask-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}

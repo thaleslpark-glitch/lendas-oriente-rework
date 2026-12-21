@@ -36,3 +36,10 @@ Personagens e animações: KayKit Adventurers / Skeletons (CC0, Kay Lousberg). D
 - **Personagens, monstros e feras**: estilo cartoon heroico, com poses e movimentos novos (`js/30-postura.js` e `js/31-cartum.js`). `#posturaantiga` volta aos modelos anteriores.
 - **Conferir o elenco**: abra `revisao-mobs.html` (`?tipo=human|quad|outros&pag=0&anim=idle|walk|run|attack`).
 - Contorno a nanquim antigo: `E.HADES.estilo='nanquim'` no console.
+
+## No celular (branch celular/lendas-oriente-rework)
+- **Instalar como app**: abra o site no Chrome do Android → menu ⋮ → "Instalar app" (tela cheia, deitado).
+- **Controles de toque** (`js/40-celular.js`, motor intocado): analógico à esquerda; ATACA, ALVO, PULO, CORRE e USAR à direita;
+  MAPA, BOLSA, HAB., PERS. e MENU no alto (MENU também fecha mapa e painéis). Tocar no chão anda, tocar no monstro ataca.
+  **Dois dedos arrastando** giram a câmera; **pinça** aproxima/afasta. Tela fica acesa durante a partida.
+- `?toque` força os controles no PC; `?semtoque` desliga no celular.
