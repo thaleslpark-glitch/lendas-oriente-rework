@@ -72,8 +72,14 @@
    barBuses.push({g:bg,t:tn});musicBus=bg;try{ambientBar2(Y0);}finally{musicBus=real;}return;}}
  function ambientBar2(Y0){
   const g=E.MUSIC_GENRE==='auto'?(Y0===STY.cidade?'eh':(Y0===STY.magica||Y0===STY.gelo)?'amb':'psy'):E.MUSIC_GENRE;
+  // v13: o COMPOSITOR (js/45-compositor.js) escreve faixas inteiras (intro/build/drop/break), com progressões e motivo que varia.
+  // Os geradores antigos ficam como reserva se o arquivo não carregar.
+  const C=compositor();if(C){C.loop({out:musicBus,genre:g,region:regionName(Y0),t:E._T0||now()+.04});musicBar++;return;}
   if(g==='psy'||g==='eh'){const root=[73.42,77.78,65.41,73.42][musicBar%4],t=E._T0||now()+.04;musicBar++;(g==='psy'?psyBar:ehBar)(Y0,root,t);return;}
   ambientOld();}
+ let _comp=null;function compositor(){if(_comp)return _comp;if(!E.COMPOSITOR_LIB||!ac)return null;_comp=E.COMPOSITOR_LIB.create({ac,noise:noiseBuf});E.COMPOSITOR=_comp;return _comp;}
+ function regionName(Y){for(const k in STY)if(STY[k]===Y)return k;return 'cidade';}
+ E.trilha={info:()=>E.TRILHA_AGORA||null,proxima:()=>{const C=compositor();if(C)C.proxima();}};
  E.setGenre=g=>{E.MUSIC_GENRE=g;try{localStorage.setItem('lendas_genre',g);}catch(e){}};
  function ambientOld(){if(!ac||!musicBus||musicVol<=.001)return;const Y=styleNow(),root=Y.roots[musicBar++%Y.roots.length],t=now()+.04,iv=s=>root*Math.pow(2,s/12);
   // pad (acorde da escala)
@@ -88,7 +94,7 @@
  // v9.9b: SEQUENCIADOR DE LOOPS — cada loop = 4 compassos de 4 tempos (16 batidas). O próximo loop é agendado no relógio do áudio
  // exatamente no fim do anterior (sem setInterval à deriva = sem cortes e sem tocar duas vezes). Troca de gênero só na virada do loop.
  let nextLoopT=0;E.MUSIC_LOOPS=0;
- function loopLen(g){return g==='psy'?16*60/145:g==='eh'?16*60/126:8;}
+ function loopLen(g){const C=compositor();if(C)return C.loopLen(g);return g==='psy'?16*60/145:g==='eh'?16*60/126:8;}
  function startAmbient(){if(musicTimer||!ac)return;nextLoopT=ac.currentTime+.1;musicTimer=setInterval(()=>{if(!ac||musicVol<=.001)return;if(nextLoopT<ac.currentTime)nextLoopT=ac.currentTime+.05;
    if(nextLoopT-ac.currentTime<1.2){const g=genreNow();ambientBar(nextLoopT);nextLoopT+=loopLen(g);E.MUSIC_LOOPS++;}},200);}
  ['pointerdown','keydown'].forEach(ev=>addEventListener(ev,()=>{init();if(ac&&ac.state==='suspended')ac.resume();startAmbient();},{capture:true}));
